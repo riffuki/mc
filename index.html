@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas</title>
+
+  <!-- Google Fonts bergaya editorial & whimsical mirip referensi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Elsie+Swash+Caps:wght@400;900&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --red-bright: #e62e31;
+      --red-main: #d42327;
+      --red-deep: #a51418;
+      --red-dark: #7d0c11;
+      --cream: #fffaf5;
+      --ivory-box: #fcf6ef;
+      --ivory-shadow: #e3d3c6;
+      --gold-1: #fff6d1;
+      --gold-2: #f7cf6a;
+      --gold-3: #c98f22;
+      --text-white: #ffffff;
+      --text-soft: rgba(255, 245, 242, 0.9);
+      --border-soft: rgba(255, 255, 255, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, var(--red-bright) 0%, var(--red-main) 54%, var(--red-deep) 100%);
+      color: var(--text-white);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+    }
+
+    /* ==================== LATAR MERAH EDITORIAL & ORNAMEN GLOBE ==================== */
+    .editorial-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 48% 36%, rgba(255, 92, 92, 0.32) 0%, rgba(212, 35, 39, 0) 56%),
+        radial-gradient(circle at 50% 100%, rgba(112, 8, 13, 0.5) 0%, rgba(165, 20, 24, 0) 62%),
+        linear-gradient(165deg, #e02a2e 0%, #cf2024 55%, #b1161a 100%);
+    }
+
+    .bg-watermark {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    /* Lapisan langit malam khusus untuk adegan jatuh dari langit */
+    #nightSkyLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 25%, #163161 0%, #0b1936 58%, #050b1a 100%);
+      transition: opacity 0.45s ease;
+    }
+
+    /* ==================== CANVAS UTAMA (SALJU / BINTANG / FALLING) ==================== */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 16;
+      pointer-events: none;
+    }
+
+    /* ==================== TOP BAR EDITORIAL ==================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(16px, 2.8vw, 28px) clamp(18px, 3.8vw, 44px);
+      pointer-events: none;
+    }
+
+    .brand-logo {
+      pointer-events: auto;
+      background: transparent;
+      border: none;
+      color: var(--text-white);
+      font-family: "Elsie Swash Caps", Georgia, serif;
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      text-shadow: 0 3px 14px rgba(100, 8, 12, 0.28);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .brand-logo:hover {
+      transform: scale(1.04);
+      opacity: 0.92;
+    }
+
+    /* ==================== LAYER OVERLAY CAHAYA / PORTAL ==================== */
+    .portal-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff4d1 32%, #f8c85c 62%, rgba(212, 35, 39, 0) 100%);
+      transition: opacity 0.6s ease;
+    }
+
+    .portal-flash.active {
+      opacity: 1;
+    }
+
+    .portal-flash.cool {
+      background: radial-gradient(circle at 50% 50%, #f0f7ff 0%, #99c2ff 36%, #132d5e 76%, #081229 100%);
+    }
+
+    /* ==================== GARIS LENGKUNG ORBITAL PUTIH ==================== */
+    .orbit-arc {
+      position: absolute;
+      left: 50%;
+      bottom: -6%;
+      transform: translateX(-50%);
+      width: min(115vw, 1280px);
+      height: clamp(220px, 42vh, 360px);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.85;
+    }
+
+    /* ==================== STAGE 1 & 2: KOTAK HADIAH 3D (PUTIH-EMAS-MERAH) ==================== */
+    #introStage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1150px;
+      padding: 60px 20px 32px;
+      transition: opacity 0.5s ease;
+      overflow: hidden;
+    }
+
+    #introStage.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-kicker {
+      font-family: "Elsie Swash Caps", Georgia, serif;
+      font-size: clamp(2.1rem, 6.2vw, 3.8rem);
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.96);
+      text-align: center;
+      margin-bottom: clamp(46px, 8vh, 72px);
+      text-shadow: 0 10px 28px rgba(105, 8, 12, 0.28);
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      transition: opacity 0.35s ease, transform 0.45s ease;
+      z-index: 6;
+    }
+
+    .intro-kicker.hidden {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .box-aura {
+      position: absolute;
+      width: min(76vw, 410px);
+      height: min(76vw, 410px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 198, 0.45) 0%, rgba(255, 198, 118, 0.16) 44%, rgba(212, 35, 39, 0) 74%);
+      filter: blur(18px);
+      animation: auraPulse 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.94); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .gift-scene {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      outline: none;
+      --box-size: 162px;
+      --half: calc(var(--box-size) / 2);
+      --lid-size: 176px;
+      --lid-half: calc(var(--lid-size) / 2);
+      --lid-h: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+    }
+
+    @media (max-width: 420px) {
+      .gift-scene {
+        --box-size: 142px;
+        --lid-size: 154px;
+        --lid-h: 36px;
+      }
+    }
+
+    .gift-wrapper {
+      position: relative;
+      width: var(--box-size);
+      height: var(--box-size);
+      transform-style: preserve-3d;
+      transform: rotateX(-20deg) rotateY(-32deg);
+      animation: floatGift 3.4s ease-in-out infinite;
+      transition: transform 1.1s cubic-bezier(0.22, 0.9, 0.25, 1);
+    }
+
+    @keyframes floatGift {
+      0%, 100% { transform: rotateX(-20deg) rotateY(-32deg) translateY(0px); }
+      50% { transform: rotateX(-17deg) rotateY(-27deg) translateY(-12px); }
+    }
+
+    .gift-scene:hover .lid-group,
+    .gift-scene:focus-visible .lid-group {
+      transform: translateY(-22px) rotateX(6deg);
+    }
+
+    .gift-scene:hover .box-interior-glow {
+      opacity: 0.95;
+      transform: translateY(-10px) scale(1.1);
+    }
+
+    /* Label pill putih bersih "OPEN" dengan teks merah mirip gaya referensi */
+    .open-tag {
+      position: absolute;
+      top: -66px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(45px);
+      padding: 10px 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6f2 100%);
+      color: var(--red-main);
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      box-shadow:
+        0 14px 28px rgba(105, 8, 12, 0.34),
+        0 0 22px rgba(255, 240, 195, 0.45),
+        inset 0 -2px 0 rgba(212, 35, 39, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      animation: tagBob 2.2s ease-in-out infinite;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .open-tag::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -60%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,235,190,0.8) 50%, rgba(255,255,255,0) 100%);
+      transform: rotate(22deg);
+      animation: sheenSweep 2.6s ease-in-out infinite;
+    }
+
+    @keyframes tagBob {
+      0%, 100% { transform: translateX(-50%) translateY(0px) translateZ(45px); }
+      50% { transform: translateX(-50%) translateY(-8px) translateZ(45px); }
+    }
+
+    @keyframes sheenSweep {
+      0% { left: -60%; }
+      45%, 100% { left: 130%; }
+    }
+
+    /* Badan Kotak 3D (Putih porselen agar kontras mewah di atas merah) */
+    .box-body {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    .face {
+      position: absolute;
+      width: var(--box-size);
+      height: var(--box-size);
+      border: 1px solid rgba(212, 160, 58, 0.25);
+      background: linear-gradient(155deg, #ffffff 0%, var(--ivory-box) 56%, var(--ivory-shadow) 100%);
+      box-shadow: inset 0 0 24px rgba(145, 70, 55, 0.14);
+      backface-visibility: visible;
+    }
+
+    /* Pita satin merah marun dengan tepi emas tipis */
+    .face::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #9c6f18 0%, #f7d57e 10%, #a31218 16%, #e62e31 48%, #ff6b6d 56%, #b01519 84%, #f7d57e 90%, #9c6f18 100%);
+      box-shadow: 0 0 10px rgba(90, 8, 12, 0.25);
+    }
+
+    .face.front  { transform: rotateY(0deg) translateZ(var(--half)); }
+    .face.back   { transform: rotateY(180deg) translateZ(var(--half)); }
+    .face.right  { transform: rotateY(90deg) translateZ(var(--half)); }
+    .face.left   { transform: rotateY(-90deg) translateZ(var(--half)); }
+    .face.bottom {
+      transform: rotateX(-90deg) translateZ(var(--half));
+      background: #c7b4a8;
+    }
+    .face.bottom::before { display: none; }
+
+    /* Bagian dalam kotak yang bersinar emas hangat */
+    .box-interior-glow {
+      position: absolute;
+      inset: 2px;
+      transform: rotateX(90deg) translateZ(calc(var(--half) - 4px));
+      background: radial-gradient(circle, #ffffff 0%, #fff2c2 34%, #f7c24e 70%, #d48814 100%);
+      box-shadow: 0 0 58px 20px rgba(255, 224, 130, 0.9);
+      opacity: 0.4;
+      transition: opacity 0.45s ease, transform 0.55s ease;
+    }
+
+    /* Tutup Kotak 3D */
+    .lid-group {
+      position: absolute;
+      width: var(--lid-size);
+      height: var(--lid-size);
+      left: calc((var(--box-size) - var(--lid-size)) / 2);
+      top: calc(-1 * var(--lid-h) + 6px);
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .lid-top {
+      position: absolute;
+      width: var(--lid-size);
+      height: var(--lid-size);
+      transform: rotateX(90deg) translateZ(calc(var(--lid-h) / 2 + 20px));
+      background: linear-gradient(135deg, #ffffff 0%, #fbf3ea 60%, #e7d8cb 100%);
+      border: 1px solid rgba(212, 160, 58, 0.3);
+      box-shadow: inset 0 0 18px rgba(160, 80, 60, 0.08);
+      transform-style: preserve-3d;
+    }
+
+    .lid-top::before,
+    .lid-top::after {
+      content: "";
+      position: absolute;
+      background: linear-gradient(90deg, #9c6f18 0%, #f7d57e 10%, #a31218 16%, #e62e31 50%, #b01519 84%, #f7d57e 90%, #9c6f18 100%);
+    }
+
+    .lid-top::before {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 30px;
+      transform: translateX(-50%);
+    }
+
+    .lid-top::after {
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 30px;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #9c6f18 0%, #f7d57e 10%, #a31218 16%, #e62e31 50%, #b01519 84%, #f7d57e 90%, #9c6f18 100%);
+    }
+
+    .lid-side {
+      position: absolute;
+      width: var(--lid-size);
+      height: var(--lid-h);
+      top: calc(50% - var(--lid-h) / 2);
+      background: linear-gradient(180deg, #ffffff 0%, #f5ece3 72%, #decec1 100%);
+      border: 1px solid rgba(212, 160, 58, 0.28);
+      box-shadow: inset 0 -4px 10px rgba(110, 45, 35, 0.14);
+    }
+
+    .lid-side::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 30px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #9c6f18 0%, #f7d57e 10%, #a31218 16%, #e62e31 50%, #b01519 84%, #f7d57e 90%, #9c6f18 100%);
+    }
+
+    .lid-side.front  { transform: rotateY(0deg) translateZ(var(--lid-half)); }
+    .lid-side.back   { transform: rotateY(180deg) translateZ(var(--lid-half)); }
+    .lid-side.right  { transform: rotateY(90deg) translateZ(var(--lid-half)); }
+    .lid-side.left   { transform: rotateY(-90deg) translateZ(var(--lid-half)); }
+
+    /* Pita kupu-kupu (Bow) 3D emas mengilap di puncak tutup */
+    .bow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateZ(10px);
+      transform-style: preserve-3d;
+      width: 0;
+      height: 0;
+    }
+
+    .bow-loop {
+      position: absolute;
+      width: 54px;
+      height: 32px;
+      border-radius: 50% 50% 50% 50% / 75% 75% 25% 25%;
+      border: 7px solid #f7cf6a;
+      box-shadow:
+        inset 0 0 8px rgba(153, 107, 22, 0.7),
+        0 5px 14px rgba(105, 8, 12, 0.35);
+      transform-origin: center bottom;
+      top: -28px;
+      left: -27px;
+    }
+
+    .bow-loop.l1 { transform: rotateZ(0deg) rotateX(62deg) translateY(-14px); }
+    .bow-loop.l2 { transform: rotateZ(90deg) rotateX(62deg) translateY(-14px); }
+    .bow-loop.l3 { transform: rotateZ(180deg) rotateX(62deg) translateY(-14px); }
+    .bow-loop.l4 { transform: rotateZ(270deg) rotateX(62deg) translateY(-14px); }
+
+    .bow-knot {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      left: -13px;
+      top: -13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff9e0 0%, #f5c95e 48%, #a67018 100%);
+      transform: translateZ(12px);
+      box-shadow: 0 3px 10px rgba(105, 8, 12, 0.35);
+    }
+
+    .gift-scene.opening .open-tag {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-45px) scale(0.8);
+    }
+
+    .gift-scene.opening .lid-group {
+      animation: lidPopAway 1.05s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+
+    @keyframes lidPopAway {
+      0% { transform: translateY(0) rotateX(0deg) rotateZ(0deg); opacity: 1; }
+      35% { transform: translateY(-108px) rotateX(34deg) rotateZ(-14deg); opacity: 1; }
+      100% { transform: translateY(-340px) translateX(-90px) rotateX(95deg) rotateZ(-36deg) scale(0.75); opacity: 0; }
+    }
+
+    .gift-scene.opening .box-interior-glow {
+      opacity: 1;
+      transform: rotateX(90deg) translateZ(calc(var(--half) - 4px)) scale(1.65);
+      box-shadow: 0 0 115px 46px rgba(255, 240, 175, 1);
+    }
+
+    .gift-scene.diving .gift-wrapper {
+      animation: none;
+      transition: transform 1.25s cubic-bezier(0.55, 0.03, 0.45, 1);
+      transform: rotateX(-86deg) rotateY(0deg) translateZ(620px) scale(5.4);
+    }
+
+    .intro-cue {
+      margin-top: 62px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(255, 248, 245, 0.88);
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(100, 8, 12, 0.35);
+      transition: opacity 0.35s ease;
+      z-index: 6;
+    }
+
+    .intro-cue.hidden {
+      opacity: 0;
+    }
+
+    /* ==================== STAGE 4: GRAND REVEAL (DESAIN SANTA EDITORIAL) ==================== */
+    #revealStage {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+      overflow: hidden;
+    }
+
+    #revealStage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reveal-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: clamp(68px, 10vh, 100px) clamp(18px, 4vw, 48px) 0;
+    }
+
+    /* Untaian lampu tipis lembut di atas agar suasana Natal tetap terasa */
+    .fairy-lights-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 92px;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.72;
+    }
+
+    .fairy-bulb {
+      animation: bulbTwinkle 2.6s ease-in-out infinite;
+    }
+    .fairy-bulb.b2 { animation-delay: 0.7s; animation-duration: 3.1s; }
+    .fairy-bulb.b3 { animation-delay: 1.4s; animation-duration: 2.3s; }
+
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    /* Teks Raksasa Putih Swash di belakang topi Santa (gaya "Secret Santa") */
+    .merry-hero-wrap {
+      position: absolute;
+      top: clamp(78px, 14vh, 138px);
+      left: 0;
+      right: 0;
+      z-index: 4;
+      text-align: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .merry-title {
+      font-family: "Elsie Swash Caps", "Fraunces", Georgia, serif;
+      font-size: clamp(2.85rem, 9.2vw, 8.6rem);
+      font-weight: 900;
+      line-height: 0.98;
+      color: #ffffff;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      text-shadow: 0 16px 38px rgba(105, 8, 12, 0.25);
+    }
+
+    /* Ilustrasi SVG Santa 3D-shaded di tengah bawah (menimpa bagian bawah huruf!) */
+    .santa-stage {
+      position: relative;
+      z-index: 7;
+      width: min(86vw, 480px);
+      height: clamp(280px, 60vh, 520px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .santa-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 22px 34px rgba(95, 8, 12, 0.4));
+      transform-origin: bottom center;
+      animation: santaGentleFloat 4.8s ease-in-out infinite;
+    }
+
+    @keyframes santaGentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-0.4deg); }
+    }
+
+    /* Badge lingkaran miring di sebelah kiri Santa ("Ho Ho!" / efek sparkle) */
+    .floating-circle-badge {
+      position: absolute;
+      left: clamp(8%, 22vw, 27%);
+      bottom: clamp(32%, 34vh, 42%);
+      z-index: 9;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: rgba(168, 18, 22, 0.24);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: rotate(-11deg);
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .floating-circle-badge:hover {
+      transform: rotate(-4deg) scale(1.08);
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    .floating-circle-badge:active {
+      transform: scale(0.94);
+    }
+
+    /* Blok teks editorial di sebelah kanan Santa (mirip "Invite friends and family") */
+    .editorial-message-block {
+      position: absolute;
+      right: clamp(24px, 5.5vw, 84px);
+      top: clamp(46%, 50vh, 56%);
+      transform: translateY(-50%);
+      z-index: 9;
+      width: clamp(210px, 23vw, 290px);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .recipient-name {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(100, 8, 12, 0.25);
+      word-break: break-word;
+    }
+
+    .wish-message {
+      font-size: clamp(0.86rem, 1.05vw, 0.96rem);
+      line-height: 1.62;
+      color: var(--text-soft);
+      font-weight: 400;
+      text-shadow: 0 2px 8px rgba(90, 8, 12, 0.2);
+    }
+
+    .inline-link-btn {
+      margin-top: 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.82);
+      padding: 2px 0;
+      color: #ffffff;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .inline-link-btn:hover {
+      opacity: 0.82;
+      transform: translateX(2px);
+    }
+
+    /* Animasi bertahap saat reveal muncul */
+    .reveal-anim {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #revealStage.active .reveal-anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #revealStage.active .delay-1 { transition-delay: 0.12s; }
+    #revealStage.active .delay-2 { transition-delay: 0.28s; }
+    #revealStage.active .delay-3 { transition-delay: 0.45s; }
+
+    /* Tata letak responsif Mobile & Tablet kecil */
+    @media (max-width: 860px) {
+      #revealStage {
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .reveal-poster {
+        min-height: 100%;
+        justify-content: flex-start;
+        padding: 78px 18px 28px;
+        gap: 0;
+      }
+
+      .merry-hero-wrap {
+        position: relative;
+        top: auto;
+        margin-top: 6px;
+        margin-bottom: -26px;
+      }
+
+      .merry-title {
+        white-space: normal;
+        font-size: clamp(3rem, 13.5vw, 4.8rem);
+        line-height: 0.94;
+      }
+
+      .santa-stage {
+        width: min(76vw, 310px);
+        height: min(62vw, 255px);
+        margin-top: 4px;
+      }
+
+      .floating-circle-badge {
+        left: 16px;
+        bottom: auto;
+        top: 235px;
+        width: 68px;
+        height: 68px;
+        font-size: 0.78rem;
+      }
+
+      .editorial-message-block {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+        align-items: center;
+        margin-top: 12px;
+        padding: 16px 18px 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+      }
+
+      .recipient-name {
+        font-size: clamp(1.55rem, 6.2vw, 2.1rem);
+      }
+
+      .wish-message {
+        font-size: 0.92rem;
+      }
+
+      .orbit-arc {
+        bottom: 24%;
+        opacity: 0.55;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Latar Merah Editorial dengan siluet peta/kurva halus -->
+  <div class="editorial-bg" aria-hidden="true">
+    <svg class="bg-watermark" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+      <circle cx="600" cy="490" r="390" fill="#70090d" />
+      <path d="M260,390 C320,300 470,255 570,300 C645,332 690,260 790,295 C880,328 940,420 905,525 C875,615 740,655 620,625 C520,600 410,635 315,575 C245,530 220,450 260,390 Z" fill="#520508" opacity="0.55" />
+      <path d="M120,610 Q280,450 480,500 T920,470 T1160,640 L1200,720 L0,720 Z" fill="#460407" opacity="0.45" />
+    </svg>
+  </div>
+
+  <!-- Lapisan langit malam biru (muncul khusus saat jatuh dari langit) -->
+  <div id="nightSkyLayer" aria-hidden="true"></div>
+
+  <!-- Canvas full-screen untuk salju lembut, bintang, percikan emas, dan efek jatuh dari langit -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Top Bar Editorial -->
+  <header class="top-bar">
+    <button id="topLogoBtn" class="brand-logo" title="Kembali ke kotak hadiah">Riffuki</button>
+  </header>
+
+  <!-- Flash portal cahaya saat masuk ke dalam kotak -->
+  <div id="portalFlash" class="portal-flash"></div>
+
+  <!-- STAGE 1 & 2: KOTAK HADIAH 3D PUTIH-EMAS-MERAH -->
+  <section id="introStage" aria-label="Kotak Hadiah Natal">
+    <!-- Garis lengkung orbital putih dengan badge kecil -->
+    <svg class="orbit-arc" viewBox="0 0 1200 320" fill="none" aria-hidden="true">
+      <path d="M 80 315 Q 600 -80 1120 315" stroke="rgba(255,255,255,0.42)" stroke-width="1.6" />
+      <g transform="translate(278, 186)">
+        <circle r="13" fill="rgba(255,255,255,0.9)" />
+        <text text-anchor="middle" y="4.5" font-size="11" fill="#d42327">✦</text>
+      </g>
+      <g transform="translate(925, 188)">
+        <circle r="13" fill="rgba(255,255,255,0.9)" />
+        <text text-anchor="middle" y="4.5" font-size="11" fill="#d42327">❄</text>
+      </g>
+    </svg>
+
+    <div class="box-aura"></div>
+    <h1 class="intro-kicker">Ada Hadiah Untukmu</h1>
+
+    <div id="giftScene" class="gift-scene" role="button" tabindex="0" aria-label="Buka kotak hadiah">
+      <div class="open-tag">OPEN</div>
+
+      <div id="giftWrapper" class="gift-wrapper">
+        <!-- Badan kotak -->
+        <div class="box-body">
+          <div class="face front"></div>
+          <div class="face back"></div>
+          <div class="face right"></div>
+          <div class="face left"></div>
+          <div class="face bottom"></div>
+          <div class="box-interior-glow"></div>
+        </div>
+
+        <!-- Tutup kotak terpisah -->
+        <div class="lid-group">
+          <div class="lid-top">
+            <div class="bow">
+              <div class="bow-loop l1"></div>
+              <div class="bow-loop l2"></div>
+              <div class="bow-loop l3"></div>
+              <div class="bow-loop l4"></div>
+              <div class="bow-knot"></div>
+            </div>
+          </div>
+          <div class="lid-side front"></div>
+          <div class="lid-side back"></div>
+          <div class="lid-side right"></div>
+          <div class="lid-side left"></div>
+        </div>
+      </div>
+    </div>
+
+    <p id="introCue" class="intro-cue">Ketuk kotak untuk membuka kejutan di dalamnya</p>
+  </section>
+
+  <!-- STAGE 4: GRAND REVEAL (GAYA POSTER "SECRET SANTA") -->
+  <section id="revealStage" aria-label="Ucapan Merry Christmas">
+    <div class="reveal-poster">
+      <!-- Untaian lampu Natal halus di tepi atas -->
+      <svg class="fairy-lights-top" viewBox="0 0 1200 95" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="fairyGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff9db" stop-opacity="1" />
+            <stop offset="45%" stop-color="#ffe08a" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#ffe08a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <path d="M -20 6 Q 300 76 600 18 Q 900 76 1220 6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" />
+        <g class="fairy-bulb"><circle cx="140" cy="36" r="14" fill="url(#fairyGlow)" /><circle cx="140" cy="36" r="3" fill="#fff9db" /></g>
+        <g class="fairy-bulb b2"><circle cx="315" cy="44" r="14" fill="url(#fairyGlow)" /><circle cx="315" cy="44" r="3" fill="#fff9db" /></g>
+        <g class="fairy-bulb b3"><circle cx="485" cy="30" r="14" fill="url(#fairyGlow)" /><circle cx="485" cy="30" r="3" fill="#fff9db" /></g>
+        <g class="fairy-bulb"><circle cx="715" cy="30" r="14" fill="url(#fairyGlow)" /><circle cx="715" cy="30" r="3" fill="#fff9db" /></g>
+        <g class="fairy-bulb b2"><circle cx="885" cy="44" r="14" fill="url(#fairyGlow)" /><circle cx="885" cy="44" r="3" fill="#fff9db" /></g>
+        <g class="fairy-bulb b3"><circle cx="1060" cy="36" r="14" fill="url(#fairyGlow)" /><circle cx="1060" cy="36" r="3" fill="#fff9db" /></g>
+      </svg>
+
+      <!-- Garis lengkung orbital putih dengan mini icon hadiah & bintang -->
+      <svg class="orbit-arc" viewBox="0 0 1200 320" fill="none" aria-hidden="true">
+        <path d="M 70 315 Q 600 -80 1130 315" stroke="rgba(255,255,255,0.58)" stroke-width="1.8" />
+        <g transform="translate(215, 224)">
+          <circle r="10" fill="rgba(255,255,255,0.88)" />
+          <text text-anchor="middle" y="3.5" font-size="9" fill="#d42327">✦</text>
+        </g>
+        <g transform="translate(310, 168)">
+          <circle r="15" fill="#fff8ef" />
+          <rect x="-6.5" y="-4" width="13" height="9" rx="1.5" fill="#d42327" />
+          <rect x="-1.2" y="-4" width="2.4" height="9" fill="#f7cf6a" />
+          <rect x="-6.5" y="-0.8" width="13" height="2.2" fill="#f7cf6a" />
+          <circle cx="-2.5" cy="-5.2" r="2.2" fill="#f7cf6a" />
+          <circle cx="2.5" cy="-5.2" r="2.2" fill="#f7cf6a" />
+        </g>
+        <g transform="translate(918, 178)">
+          <circle r="13" fill="rgba(255,255,255,0.92)" />
+          <text text-anchor="middle" y="4" font-size="11" fill="#d42327">❄</text>
+        </g>
+      </svg>
+
+      <!-- Badge lingkaran miring interaktif (mirip "Gift ideas") -->
+      <button id="funBadgeBtn" class="floating-circle-badge reveal-anim delay-3" title="Ketuk untuk taburan bintang">
+        Ho Ho!<br />Sparkle
+      </button>
+
+      <!-- Judul raksasa putih "Merry Christmas" di belakang topi Santa -->
+      <div class="merry-hero-wrap reveal-anim delay-1">
+        <h1 class="merry-title">Merry Christmas</h1>
+      </div>
+
+      <!-- Ilustrasi SVG Santa Claus 3D-shaded ceria (menimpa huruf tengah!) -->
+      <div class="santa-stage reveal-anim delay-2">
+        <svg class="santa-svg" viewBox="0 0 420 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Santa Claus tersenyum">
+          <defs>
+            <!-- Pencahayaan kulit hangat 3D -->
+            <radialGradient id="santaSkin" cx="46%" cy="38%" r="62%">
+              <stop offset="0%" stop-color="#ffe0cc" />
+              <stop offset="60%" stop-color="#f4ac8e" />
+              <stop offset="100%" stop-color="#d27254" />
+            </radialGradient>
+            <radialGradient id="santaCheek" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f05a5b" stop-opacity="0.58" />
+              <stop offset="100%" stop-color="#f05a5b" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="santaNose" cx="38%" cy="32%" r="62%">
+              <stop offset="0%" stop-color="#ffb0a1" />
+              <stop offset="48%" stop-color="#e9695a" />
+              <stop offset="100%" stop-color="#b43931" />
+            </radialGradient>
+            <!-- Topi & jaket merah velvet bervolume -->
+            <radialGradient id="santaSuitRed" cx="48%" cy="22%" r="72%">
+              <stop offset="0%" stop-color="#ff5356" />
+              <stop offset="52%" stop-color="#d72429" />
+              <stop offset="100%" stop-color="#8b0e14" />
+            </radialGradient>
+            <linearGradient id="santaHatFold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ef474b" />
+              <stop offset="55%" stop-color="#c91c22" />
+              <stop offset="100%" stop-color="#7c0b10" />
+            </linearGradient>
+            <linearGradient id="santaPlacket" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f7c8c9" />
+              <stop offset="50%" stop-color="#ffdcdb" />
+              <stop offset="100%" stop-color="#ebb4b6" />
+            </linearGradient>
+            <!-- Bulu putih & jenggot lembut 3D -->
+            <linearGradient id="santaFur" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="68%" stop-color="#efe8e2" />
+              <stop offset="100%" stop-color="#cfc1b8" />
+            </linearGradient>
+            <radialGradient id="santaPom" cx="36%" cy="30%" r="66%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="68%" stop-color="#ece5de" />
+              <stop offset="100%" stop-color="#c8bbb2" />
+            </radialGradient>
+            <radialGradient id="santaBeardBack" cx="50%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#e9e0da" />
+              <stop offset="100%" stop-color="#bfb1a8" />
+            </radialGradient>
+            <!-- Mulut & mata -->
+            <linearGradient id="santaMouth" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#5d1a1f" />
+              <stop offset="100%" stop-color="#280709" />
+            </linearGradient>
+            <radialGradient id="santaIris" cx="42%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#8b522c" />
+              <stop offset="100%" stop-color="#3a1c0d" />
+            </radialGradient>
+            <!-- Frame kacamata emas -->
+            <linearGradient id="santaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffefc1" />
+              <stop offset="48%" stop-color="#b9832f" />
+              <stop offset="100%" stop-color="#f0cb75" />
+            </linearGradient>
+          </defs>
+
+          <!-- Bayangan punggung & bahu Santa -->
+          <path d="M84,405 C88,334 128,284 210,280 C292,284 332,334 336,405 Z" fill="url(#santaSuitRed)" />
+          <!-- Plaket tengah jaket (sentuhan pink lembut seperti referensi) -->
+          <path d="M188,325 L232,325 L238,405 L182,405 Z" fill="url(#santaPlacket)" opacity="0.9" />
+          <circle cx="210" cy="366" r="10" fill="#eba0a3" opacity="0.7" />
+          <!-- Lipatan bahu -->
+          <path d="M126,332 Q132,368 124,405" stroke="#7c0a0f" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.45" />
+          <path d="M294,332 Q288,368 296,405" stroke="#7c0a0f" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.45" />
+          <path d="M110,336 Q135,310 158,308" stroke="#ff7c7f" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.42" />
+          <path d="M310,336 Q285,310 262,308" stroke="#ff7c7f" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.42" />
+
+          <!-- Ekor topi merah terkulai ke kiri -->
+          <path d="M138,108 C100,118 82,162 84,218 L122,226 C122,188 136,158 158,144 Z" fill="url(#santaHatFold)" />
+          <path d="M108,136 C96,158 92,182 94,205" stroke="#ff7073" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.42" />
+          <!-- Pom-pom bulat lembut di ujung topi kiri -->
+          <circle cx="103" cy="224" r="30" fill="url(#santaPom)" />
+          <circle cx="94" cy="212" r="11" fill="#ffffff" opacity="0.65" />
+
+          <!-- Telinga kiri & kanan -->
+          <ellipse cx="144" cy="186" rx="18" ry="23" fill="url(#santaSkin)" />
+          <ellipse cx="146" cy="187" rx="9" ry="13" fill="#c9684e" opacity="0.48" />
+          <ellipse cx="276" cy="186" rx="18" ry="23" fill="url(#santaSkin)" />
+          <ellipse cx="274" cy="187" rx="9" ry="13" fill="#c9684e" opacity="0.48" />
+
+          <!-- Jenggot layer belakang (shadow volume) -->
+          <path d="M130,218 C118,266 132,324 166,352 C192,374 228,374 254,352 C288,324 302,266 290,218 Z" fill="url(#santaBeardBack)" />
+
+          <!-- Wajah bulat hangat -->
+          <ellipse cx="210" cy="176" rx="68" ry="74" fill="url(#santaSkin)" />
+          <!-- Garis ekspresi dahi ramah -->
+          <path d="M180,124 Q210,117 240,124" stroke="#c87259" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.35" />
+          <path d="M188,133 Q210,128 232,133" stroke="#c87259" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.28" />
+
+          <!-- Pipi merah merona -->
+          <ellipse cx="164" cy="196" rx="19" ry="13" fill="url(#santaCheek)" />
+          <ellipse cx="256" cy="196" rx="19" ry="13" fill="url(#santaCheek)" />
+
+          <!-- Senyum lebar gembira -->
+          <path d="M174,218 C184,256 236,256 246,218 C226,226 194,226 174,218 Z" fill="url(#santaMouth)" />
+          <!-- Gigi atas bersih -->
+          <path d="M182,221 C198,227 222,227 238,221 L236,232 C220,236 200,236 184,232 Z" fill="#fffaf5" />
+          <!-- Lidah lembut -->
+          <path d="M196,246 C204,239 216,239 224,246 C217,252 203,252 196,246 Z" fill="#d96767" opacity="0.72" />
+
+          <!-- Jenggot depan bergelombang berlapis 3D -->
+          <g fill="url(#santaFur)">
+            <path d="M134,205 C124,234 116,262 128,284 C140,294 150,278 152,262 C152,238 148,216 134,205 Z" />
+            <path d="M286,205 C296,234 304,262 292,284 C280,294 270,278 268,262 C268,238 272,216 286,205 Z" />
+            <path d="M138,236 C132,272 138,312 162,332 C176,342 184,320 180,296 C174,268 156,248 138,236 Z" />
+            <path d="M282,236 C288,272 282,312 258,332 C244,342 236,320 240,296 C246,268 264,248 282,236 Z" />
+            <path d="M162,250 C154,288 158,334 184,358 C196,368 206,356 208,332 C208,300 192,266 162,250 Z" />
+            <path d="M258,250 C266,288 262,334 236,358 C224,368 214,356 212,332 C212,300 228,266 258,250 Z" />
+            <path d="M184,258 C178,298 188,348 210,368 C232,348 242,298 236,258 C224,266 196,266 184,258 Z" />
+          </g>
+          <!-- Highlight guratan rambut jenggot -->
+          <path d="M150,272 Q144,306 164,332" stroke="#cfc1b8" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65" />
+          <path d="M270,272 Q276,306 256,332" stroke="#cfc1b8" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65" />
+          <path d="M196,278 Q192,316 204,348" stroke="#d5c8bf" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65" />
+          <path d="M224,278 Q228,316 216,348" stroke="#d5c8bf" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65" />
+
+          <!-- Kumis melengkung tebal & ceria -->
+          <path d="M210,202 C188,195 162,202 146,218 C154,230 182,226 210,214 Z" fill="url(#santaFur)" />
+          <path d="M210,202 C232,195 258,202 274,218 C266,230 238,226 210,214 Z" fill="url(#santaFur)" />
+          <path d="M158,215 Q180,204 202,208" stroke="#cfc1b8" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.65" />
+          <path d="M262,215 Q240,204 218,208" stroke="#cfc1b8" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.65" />
+
+          <!-- Hidung bulat merah mengilap -->
+          <ellipse cx="210" cy="199" rx="22" ry="15" fill="#9c4536" opacity="0.24" />
+          <ellipse cx="210" cy="193" rx="23" ry="16.5" fill="url(#santaNose)" />
+          <ellipse cx="202" cy="186" rx="8" ry="4" fill="#ffe1d8" opacity="0.72" />
+
+          <!-- Mata kiri & kanan berbinar -->
+          <g>
+            <!-- Kiri -->
+            <ellipse cx="182" cy="168" rx="11.5" ry="12.5" fill="#ffffff" />
+            <circle cx="183" cy="169" r="7.2" fill="url(#santaIris)" />
+            <circle cx="183" cy="169" r="3.6" fill="#1a0d07" />
+            <circle cx="180.5" cy="165.5" r="2.2" fill="#ffffff" />
+            <circle cx="186" cy="172" r="1.1" fill="#ffffff" opacity="0.8" />
+            <path d="M170,162 C175,154 189,154 194,162" stroke="#9e533e" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.55" />
+            <!-- Kanan -->
+            <ellipse cx="238" cy="168" rx="11.5" ry="12.5" fill="#ffffff" />
+            <circle cx="237" cy="169" r="7.2" fill="url(#santaIris)" />
+            <circle cx="237" cy="169" r="3.6" fill="#1a0d07" />
+            <circle cx="234.5" cy="165.5" r="2.2" fill="#ffffff" />
+            <circle cx="240" cy="172" r="1.1" fill="#ffffff" opacity="0.8" />
+            <path d="M226,162 C231,154 245,154 250,162" stroke="#9e533e" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.55" />
+          </g>
+
+          <!-- Kacamata bulat emas + pantulan lensa -->
+          <g>
+            <path d="M148,167 L159,167" stroke="url(#santaGold)" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M261,167 L272,167" stroke="url(#santaGold)" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M201,166 Q210,160 219,166" stroke="url(#santaGold)" stroke-width="2.8" fill="none" stroke-linecap="round" />
+            <circle cx="180" cy="168" r="21" fill="rgba(255,255,255,0.12)" stroke="url(#santaGold)" stroke-width="3.2" />
+            <circle cx="240" cy="168" r="21" fill="rgba(255,255,255,0.12)" stroke="url(#santaGold)" stroke-width="3.2" />
+            <path d="M167,158 Q172,152 179,151" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.55" fill="none" />
+            <path d="M227,158 Q232,152 239,151" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.55" fill="none" />
+          </g>
+
+          <!-- Alis putih tebal ramah -->
+          <path d="M160,147 C169,136 187,135 198,142 C194,149 175,149 162,151 Z" fill="url(#santaFur)" />
+          <path d="M260,147 C251,136 233,135 222,142 C226,149 245,149 258,151 Z" fill="url(#santaFur)" />
+
+          <!-- Mahkota topi merah melengkung di atas -->
+          <path d="M135,120 C138,68 182,42 234,54 C264,62 280,88 282,122 Z" fill="url(#santaSuitRed)" />
+          <path d="M162,74 C188,58 228,58 250,74" stroke="#ff8285" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.38" />
+
+          <!-- Pinggiran bulu putih topi yang melengkung lembut di dahi -->
+          <path d="M126,120 C136,102 172,94 210,96 C248,98 284,104 294,122 C298,136 286,146 270,142 C240,126 180,124 148,142 C132,148 120,136 126,120 Z" fill="url(#santaFur)" />
+          <path d="M148,118 C184,108 236,108 272,118" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.72" />
+        </svg>
+      </div>
+
+      <!-- Blok pesan editorial kanan (mirip "Invite friends and family") -->
+      <aside class="editorial-message-block reveal-anim delay-3">
+        <div id="recipientNameDisplay" class="recipient-name">Om Nedii</div>
+        <p id="messageDisplay" class="wish-message">
+          Semoga damai, kehangatan, tawa, dan kebahagiaan selalu menyertai setiap langkahmu di Natal tahun ini.
+        </p>
+        <button id="replayBtn" class="inline-link-btn">
+          Putar ulang animasi
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </aside>
+
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN NAMA & PESAN (ubah langsung di sini)
+    // =========================================================================
+    const RECIPIENT_NAME = "Om Nedii";
+    const GREETING_MESSAGE = "Semoga damai, kehangatan, tawa, dan kebahagiaan selalu menyertai setiap langkahmu di Natal tahun ini.";
+
+    const recipientNameDisplay = document.getElementById("recipientNameDisplay");
+    const messageDisplay = document.getElementById("messageDisplay");
+    recipientNameDisplay.textContent = RECIPIENT_NAME;
+    messageDisplay.textContent = GREETING_MESSAGE;
+    document.title = `Merry Christmas, ${RECIPIENT_NAME}`;
+
+    // =========================================================================
+    // REFERENSI ELEMEN & STATE
+    // =========================================================================
+    const introStage = document.getElementById("introStage");
+    const revealStage = document.getElementById("revealStage");
+    const nightSkyLayer = document.getElementById("nightSkyLayer");
+    const introKicker = document.querySelector(".intro-kicker");
+    const giftScene = document.getElementById("giftScene");
+    const introCue = document.getElementById("introCue");
+    const portalFlash = document.getElementById("portalFlash");
+    const replayBtn = document.getElementById("replayBtn");
+    const topLogoBtn = document.getElementById("topLogoBtn");
+    const funBadgeBtn = document.getElementById("funBadgeBtn");
+    // Stage: "intro" | "opening" | "falling" | "reveal"
+    let currentStage = "intro";
+    let fallStartTime = null;
+    const FALL_DURATION = 3500; // ms
+    let pointerX = 0; // -1 .. 1 untuk sedikit parallax saat jatuh
+    let stageTimers = [];
+
+    function clearStageTimers() {
+      stageTimers.forEach(id => clearTimeout(id));
+      stageTimers = [];
+    }
+
+    // =========================================================================
+    // WEB AUDIO API: EFEK LONCENG / MUSIC BOX NATAL
+    // =========================================================================
+    let audioCtx = null;
+    let melodyTimer = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playChimeNote(freq, startOffset = 0, duration = 1.4, volume = 0.08, type = "sine") {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + startOffset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function playOpenSparkleSound() {
+      ensureAudioContext();
+      // Akor pembuka hangat & sapuan kilau ke atas
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+      notes.forEach((n, i) => {
+        playChimeNote(n, i * 0.075, 1.5, 0.07, i % 2 === 0 ? "sine" : "triangle");
+      });
+    }
+
+    function startMusicBoxMelody() {
+      stopMusicBoxMelody();
+      if (!audioCtx) return;
+
+      // Motif lembut ala "We Wish You a Merry Christmas" (nada sederhana music box)
+      const seq = [
+        [392.00, 0.0, 0.55], [523.25, 0.42, 0.55], [523.25, 0.84, 0.3],
+        [587.33, 1.05, 0.3], [523.25, 1.26, 0.3], [493.88, 1.47, 0.3],
+        [440.00, 1.68, 0.55], [440.00, 2.1, 0.55], [587.33, 2.52, 0.55],
+        [587.33, 2.94, 0.3], [659.25, 3.15, 0.3], [587.33, 3.36, 0.3],
+        [523.25, 3.57, 0.3], [493.88, 3.78, 0.55], [392.00, 4.2, 0.55],
+        [659.25, 4.62, 0.55], [659.25, 5.04, 0.3], [698.46, 5.25, 0.3],
+        [659.25, 5.46, 0.3], [587.33, 5.67, 0.3], [523.25, 5.88, 0.7],
+        [440.00, 6.3, 0.5], [392.00, 6.72, 0.35], [392.00, 6.95, 0.35],
+        [440.00, 7.2, 0.55], [587.33, 7.62, 0.55], [493.88, 8.04, 0.55],
+        [523.25, 8.46, 1.4]
+      ];
+
+      const schedule = () => {
+        if (currentStage === "intro") return;
+        seq.forEach(([freq, offset, dur]) => {
+          playChimeNote(freq, offset, dur + 0.5, 0.045, "sine");
+        });
+        melodyTimer = setTimeout(schedule, 10800);
+      };
+      melodyTimer = setTimeout(schedule, 900);
+    }
+
+    function stopMusicBoxMelody() {
+      if (melodyTimer) {
+        clearTimeout(melodyTimer);
+        melodyTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // CANVAS 2D HIGH-DPI: SALJU, BINTANG (SAAT JATUH), PARTIKEL EMAS, BOKEH
+    // =========================================================================
+    // CANVAS 2D HIGH-DPI: BINTANG, SALJU, PARTIKEL EMAS, JATUH DARI LANGIT
+    // =========================================================================
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, DPR = 1;
+
+    let stars = [];
+    let snow = [];
+    let sparkles = [];
+    let bokehLights = [];
+    let clouds = [];
+
+    function resizeCanvas() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      initParticles();
+    }
+
+    function initParticles() {
+      stars = Array.from({ length: Math.min(110, Math.floor((W * H) / 9000)) }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.85,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.008
+      }));
+
+      snow = Array.from({ length: Math.min(130, Math.floor((W * H) / 7200)) }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.8 + 0.9,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: Math.random() * 1.15 + 0.55,
+        depth: Math.random() * 1.4 + 0.4,
+        alpha: Math.random() * 0.6 + 0.35
+      }));
+
+      const bokehColors = ["#ffd97d", "#f5a623", "#ff5c77", "#38d39f", "#8be9fd"];
+      bokehLights = Array.from({ length: 28 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 22 + 8,
+        vy: Math.random() * 4 + 3,
+        color: bokehColors[Math.floor(Math.random() * bokehColors.length)],
+        alpha: Math.random() * 0.38 + 0.16
+      }));
+
+      clouds = Array.from({ length: 8 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        rx: Math.random() * 170 + 90,
+        ry: Math.random() * 55 + 26,
+        alpha: Math.random() * 0.1 + 0.04
+      }));
+    }
+
+    function spawnGoldenBurst(originX, originY, count = 70) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = Math.random() * 7 + 2.5;
+        sparkles.push({
+          x: originX + (Math.random() - 0.5) * 40,
+          y: originY + (Math.random() - 0.5) * 18,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          r: Math.random() * 3.5 + 1.2,
+          life: 1,
+          decay: Math.random() * 0.014 + 0.008,
+          color: Math.random() > 0.3 ? "#ffe8a3" : "#ffffff"
+        });
+      }
+    }
+
+    function renderLoop(now) {
+      if (W <= 0 || H <= 0) {
+        requestAnimationFrame(renderLoop);
+        return;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Hitung faktor kecepatan jatuh dari langit
+      let fallProgress = 0;
+      let fallSpeedFactor = 0;
+      if (currentStage === "falling") {
+        // Gunakan clock yang sama dengan rAF agar selisih waktu tidak pernah negatif
+        const safeNow = Number.isFinite(now) ? now : performance.now();
+        if (fallStartTime === null) {
+          fallStartTime = safeNow;
+        }
+        fallProgress = Math.max(0, Math.min(1, (safeNow - fallStartTime) / FALL_DURATION));
+        // Kurva: cepat melesat lalu melambat halus di akhir (ease-out)
+        const baseCurve = Math.sin(fallProgress * Math.PI * 0.92) * 0.8 + (1 - fallProgress) * 1.3;
+        fallSpeedFactor = Math.max(0.05, baseCurve * (1 - Math.pow(fallProgress, 2.4)));
+        if (!Number.isFinite(fallSpeedFactor)) {
+          fallSpeedFactor = 0.05;
+        }
+
+        // Lakukan crossfade halus dari langit malam kembali ke poster merah di akhir jatuh
+        const skyFade = fallProgress > 0.72 ? Math.max(0, 1 - (fallProgress - 0.72) / 0.28) : 1;
+        nightSkyLayer.style.opacity = skyFade.toFixed(3);
+      }
+
+      // 1. Bintang berkelap-kelip (hanya muncul saat jatuh di langit malam agar poster merah tetap bersih)
+      if (currentStage === "falling") {
+        const starVis = fallProgress > 0.72 ? Math.max(0, 1 - (fallProgress - 0.72) / 0.28) : 1;
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const alpha = (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase))) * starVis;
+          ctx.fillStyle = `rgba(255, 248, 225, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Awan tipis saat jatuh dari langit
+      if (currentStage === "falling") {
+        const sway = Number.isFinite(pointerX) ? pointerX * 16 : 0;
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          c.y -= (14 + fallSpeedFactor * 22);
+          if (!Number.isFinite(c.y) || c.y + c.ry < -40) {
+            c.y = H + c.ry + Math.random() * 140;
+            c.x = Math.random() * W;
+          }
+          const cx = c.x + sway;
+          if (!Number.isFinite(cx) || !Number.isFinite(c.y) || !Number.isFinite(c.rx) || c.rx <= 10) {
+            continue;
+          }
+          const grad = ctx.createRadialGradient(cx, c.y, 10, cx, c.y, c.rx);
+          grad.addColorStop(0, `rgba(180, 212, 255, ${(c.alpha * Math.min(1, fallSpeedFactor + 0.25)).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(180, 212, 255, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(cx, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3. Salju & garis salju melesat ke atas (efek jatuh dari langit)
+      for (let i = 0; i < snow.length; i++) {
+        const p = snow[i];
+        if (currentStage === "falling") {
+          const rush = (16 + fallSpeedFactor * 36) * p.depth;
+          p.y -= rush;
+          p.x -= pointerX * p.depth * 3.5;
+
+          if (p.y < -60) {
+            p.y = H + Math.random() * 60;
+            p.x = Math.random() * W;
+          }
+          if (p.x < -20) p.x = W + 20;
+          if (p.x > W + 20) p.x = -20;
+
+          // Streak vertikal saat jatuh cepat
+          const streakLen = Math.min(55, rush * 1.45);
+          ctx.strokeStyle = `rgba(235, 245, 255, ${(p.alpha * 0.85).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, p.r * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x, p.y + streakLen);
+          ctx.stroke();
+        } else {
+          // Salju lembut putih bersih (lebih halus di atas poster merah agar teks tetap tajam)
+          p.y += p.vy * 0.85;
+          p.x += p.vx + Math.sin(now * 0.0008 + i) * 0.22;
+          if (p.y > H + 10) {
+            p.y = -10;
+            p.x = Math.random() * W;
+          }
+          if (p.x < -10) p.x = W + 10;
+          if (p.x > W + 10) p.x = -10;
+
+          const snowAlpha = currentStage === "reveal" ? p.alpha * 0.55 : p.alpha * 0.72;
+          ctx.fillStyle = `rgba(255, 255, 255, ${snowAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 4. Lampu Bokeh Natal melesat dari bawah saat jatuh
+      if (currentStage === "falling" && fallProgress > 0.14) {
+        const appear = Math.min(1, (fallProgress - 0.14) / 0.35);
+        for (let i = 0; i < bokehLights.length; i++) {
+          const b = bokehLights[i];
+          b.y -= (b.vy + fallSpeedFactor * 18);
+          if (!Number.isFinite(b.y) || b.y < -b.r * 2) {
+            b.y = H + b.r * 2 + Math.random() * 120;
+            b.x = Math.random() * W;
+          }
+          if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.r) || b.r <= 1) {
+            continue;
+          }
+          const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r);
+          g.addColorStop(0, b.color);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.save();
+          ctx.globalAlpha = b.alpha * appear;
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 5. Percikan debu emas (saat kotak dibuka & reveal)
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.08;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.color;
+        ctx.shadowColor = "#f7d57e";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // Parallax halus mengikuti gerakan mouse / sentuhan
+    window.addEventListener("pointermove", (e) => {
+      if (W > 0 && Number.isFinite(e.clientX)) {
+        pointerX = Math.max(-1, Math.min(1, (e.clientX / W) * 2 - 1));
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(renderLoop);
+
+    // =========================================================================
+    // ALUR ANIMASI MULTI-STAGE: INTRO -> OPEN -> DIVE -> FALLING -> REVEAL
+    // =========================================================================
+    function startOpeningSequence() {
+      if (currentStage !== "intro") return;
+      currentStage = "opening";
+      clearStageTimers();
+
+      // Bunyikan music box saat user klik (aman dari kebijakan autoplay browser)
+      ensureAudioContext();
+      playOpenSparkleSound();
+      startMusicBoxMelody();
+
+      // Lepas tutup & semburkan cahaya emas
+      giftScene.classList.add("opening");
+      introCue.classList.add("hidden");
+      if (introKicker) introKicker.classList.add("hidden");
+      spawnGoldenBurst(W / 2, H / 2 - 20, 85);
+
+      // Mulai menyelam ke dalam kotak
+      stageTimers.push(setTimeout(() => {
+        giftScene.classList.add("diving");
+      }, 420));
+
+      // Flash cahaya emas hangat memenuhi layar
+      stageTimers.push(setTimeout(() => {
+        portalFlash.classList.remove("cool");
+        portalFlash.classList.add("active");
+      }, 1150));
+
+      // Masuk ke Stage 3: Jatuh dari langit malam penuh salju & bokeh
+      stageTimers.push(setTimeout(() => {
+        introStage.classList.add("hidden");
+        nightSkyLayer.style.opacity = "1";
+        portalFlash.classList.add("cool");
+        currentStage = "falling";
+        fallStartTime = null;
+
+        setTimeout(() => {
+          portalFlash.classList.remove("active");
+        }, 140);
+      }, 1520));
+
+      // Selesai jatuh -> Masuk Stage 4: Grand Reveal poster Santa merah editorial
+      stageTimers.push(setTimeout(() => {
+        currentStage = "reveal";
+        nightSkyLayer.style.opacity = "0";
+        revealStage.classList.add("active");
+        spawnGoldenBurst(W / 2, H * 0.4, 52);
+      }, 1520 + FALL_DURATION - 320));
+    }
+
+    function resetToIntro() {
+      clearStageTimers();
+      currentStage = "intro";
+      fallStartTime = null;
+      nightSkyLayer.style.opacity = "0";
+      revealStage.classList.remove("active");
+      portalFlash.classList.remove("active", "cool");
+      giftScene.classList.remove("opening", "diving");
+      introCue.classList.remove("hidden");
+      if (introKicker) introKicker.classList.remove("hidden");
+      introStage.classList.remove("hidden");
+      pointerX = 0;
+    }
+
+    giftScene.addEventListener("click", startOpeningSequence);
+    giftScene.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startOpeningSequence();
+      }
+    });
+
+    replayBtn.addEventListener("click", resetToIntro);
+    topLogoBtn.addEventListener("click", resetToIntro);
+
+    if (funBadgeBtn) {
+      funBadgeBtn.addEventListener("click", () => {
+        ensureAudioContext();
+        playChimeNote(1046.5, 0, 0.8, 0.06, "triangle");
+        playChimeNote(1318.51, 0.08, 0.9, 0.05, "sine");
+        const rect = funBadgeBtn.getBoundingClientRect();
+        spawnGoldenBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 48);
+      });
+    }
+
+  </script>
+</body>
+</html>
